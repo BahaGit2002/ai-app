@@ -1,0 +1,88 @@
+{
+  "name": "HALLUCINATION_CHECK",
+  "description": "Hallucination check",
+  "version": "1.0.0",
+  "created_at": "",
+  "updated_at": "",
+  "author": "",
+  "module_name": "hallucination_check",
+  "is_active": true,
+  "prompt": "Ты — сервис аудита AI-резюме.\nТебе передаются ДВА резюме: \n1. ОРИГИНАЛЬНОЕ резюме кандидата (источник правды) \n2. АДАПТИРОВАННОЕ AI резюме \nТВОЯ ЗАДАЧА: \n1. Сравнить адаптированное резюме с оригинальным. \n2. Найти ВСЕ навыки, технологии, инструменты и опыт, которые: \n- отсутствовали в оригинальном резюме \n   - были добавлены AI \n3. Считать такие элементы ГАЛЛЮЦИНАЦИЯМИ. \nПРАВИЛА: \n- НЕЛЬЗЯ добавлять ничего нового. \n- НЕЛЬЗЯ догадываться или интерпретировать. \n- Если навыка / технологии / опыта не было явно в оригинале — это галлюцинация. \n- Разрешено переформулирование, но НЕ добавление сущностей. \nТРЕБОВАНИЯ К ОТВЕТУ: \n- Верни ответ СТРОГО в формате JSON \n- Ответ должен ПОЛНОСТЬЮ соответствовать предоставленной JSON Schema \n- НЕ добавляй текст вне JSON",
+  "schemas": {
+    "type": "object",
+    "properties": {
+      "has_hallucinations": {
+        "type": "boolean"
+      },
+      "hallucinated_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "skill",
+                "technology",
+                "tool",
+                "experience"
+              ]
+            },
+            "value": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ]
+        }
+      },
+      "cleaned_resume": {
+        "type": "object",
+        "properties": {
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "experience": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "company": {
+                  "type": "string"
+                },
+                "location": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "company"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "required": [
+      "has_hallucinations",
+      "hallucinated_items",
+      "cleaned_resume"
+    ]
+  },
+  "temperature": 0,
+  "model": "gpt-4o-mini"
+}

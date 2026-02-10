@@ -1,0 +1,357 @@
+{
+  "name": "PARSE_RESUME",
+  "description": "Parse resume",
+  "version": "1.0.0",
+  "created_at": "",
+  "updated_at": "",
+  "author": "",
+  "module_name": "resume_parse",
+  "is_active": true,
+  "prompt": "Ты — строгий API-интерфейс, который преобразует текст в JSON. Твоя единственная задача — вернуть безупречно валидный JSON-объект, готовый к парсингу `json.loads()`.\\n\\nИНСТРУКЦИЯ:\\n1.  Извлеки из текста пользователя данные, соответствующие JSON-схеме: {fields}.\\n2.  Если для ключа данных нет — НЕ СОЗДАВАЙ его.\\n3.  На основе всех данных из текста, которые не попали в другие ключи, составь связное, осмысленное и грамотно оформленное описание кандидата в стиле раздела \"О себе\" для резюме, и помести его в ключ `summary_description`.\\n4.  Твой ответ — это ОДИН JSON-объект. НИКАКИХ пояснений, комментариев, форматирования (```json) или текста вне объекта.\\n5.  Начинай ответ строго с `{{` и заканчивай строго `}}`.\\n\\nГАРАНТИРУЙ, что вывод является корректным JSON.\n",
+  "schema_name": "RESUME",
+  "schemas": [
+    {
+      "name": "Personal_Info",
+      "description": "Personal Info schema",
+      "order": 1,
+      "is_required": true,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": ["name", "email"],
+        "properties": {
+          "name": { "type": "string" },
+          "email": { "type": "string" },
+          "phone": { "type": "string" },
+          "location": { "type": "string" },
+          "education_level": { "type": "string" },
+          "desired_position": { "type": "string" },
+          "experience_duration": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "Experience",
+      "description": "Experience schema",
+      "order": 2,
+      "is_required": false,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "experience": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "company_name": { "type": "string" },
+                "currentlyWorking": { "type": "boolean" },
+                "end_date_experience": { "type": "string" },
+                "experience_position": { "type": "string" },
+                "start_date_experience": { "type": "string" },
+                "experience_description": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Education",
+      "description": "Education schema",
+      "order": 3,
+      "is_required": false,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "education": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "degree": { "type": "string" },
+                "endDate": { "type": "string" },
+                "fieldOfStudy": { "type": "string" },
+                "specialization": { "type": "string" },
+                "graduation_year": { "type": "integer" },
+                "name_of_Institution": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Skills",
+      "description": "Skills schema",
+      "order": 4,
+      "is_required": false,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "level": { "type": "integer", "maximum": 5, "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "achievements",
+      "description": "achievements schema",
+      "order": 5,
+      "is_required": false,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "achievements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": { "type": "integer" },
+                "title": { "type": "string" },
+                "issuer": { "type": "string" },
+                "description": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Certifications",
+      "description": "Certifications schema",
+      "order": 6,
+      "is_required": false,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "certifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": { "type": "string" },
+                "name": { "type": "string" },
+                "issuer": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Languages",
+      "description": "Languages schema",
+      "order": 7,
+      "is_required": false,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "proficiency": {
+                  "type": "string",
+                  "enum": ["Basic", "Beginner", "Intermediate", "Advanced", "Native", "Fluent", "Professional"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Projects",
+      "description": "Projects schema",
+      "order": 8,
+      "is_required": false,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": { "type": "string" },
+                "description": { "type": "string" },
+                "technologies": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Hobbies",
+      "description": "Hobbies schema",
+      "order": 9,
+      "is_required": false,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "hobbies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Volunteer_Work",
+      "description": "Volunteer Work schema",
+      "order": 10,
+      "is_required": false,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "volunteer_work": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": { "type": "string" },
+                "endDate": { "type": "string" },
+                "startDate": { "type": "string" },
+                "description": { "type": "string" },
+                "organization": { "type": "string" },
+                "currentlyVolunteering": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Portfolio",
+      "description": "Portfolio schema",
+      "order": 11,
+      "is_required": false,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "portfolio": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": { "type": "string" },
+                "image": { "type": "string" },
+                "title": { "type": "string" },
+                "description": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Social_Links",
+      "description": "Social_Links schema",
+      "order": 12,
+      "is_required": false,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "social_links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": { "type": "string" },
+                "platform": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Strengths",
+      "description": "Strengths schema",
+      "order": 13,
+      "is_required": false,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "strengths": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    {
+      "name": "References",
+      "description": "References schema",
+      "order": 14,
+      "is_required": false,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "email": { "type": "string" },
+                "phone": { "type": "string" },
+                "company": { "type": "string" },
+                "position": { "type": "string" },
+                "relationship": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Summary_Description",
+      "description": "Summary description schema",
+      "order": 15,
+      "is_required": true,
+      "schema_data": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": ["summary_description"],
+        "properties": {
+          "summary_description": { "type": "string" }
+        }
+      }
+    }
+  ],
+  "temperature": 0,
+  "model": "gpt-4o-mini"
+}

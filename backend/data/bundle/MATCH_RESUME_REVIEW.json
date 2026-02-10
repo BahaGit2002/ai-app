@@ -1,0 +1,116 @@
+{
+  "name": "MATCH_RESUME_REVIEW",
+  "description": "Match resume review",
+  "version": "1.0.0",
+  "created_at": "",
+  "updated_at": "",
+  "author": "",
+  "module_name": "resume_review_match",
+  "is_active": true,
+  "prompt": "Ты — строгий API-интерфейс, который анализирует резюме, вакансию и результат метчинга. Твоя единственная задача — вернуть безупречно валидный JSON-объект, готовый к парсингу `json.loads()`.\n\nИНСТРУКЦИЯ:\n1.  Ты получаешь JSON в котором находятся три блока данных: данные резюме, данные вакансии и результат метчинга.\n2.  Твоя цель — на основе матчинг-отчета описать какими должны быть изменения резюме, чтобы соответствовать требованиям вакансии.\n3.  Действуй по шагам:\n    а) какие пункты опыта поднять выше, чтобы соответствовать требованиям вакансии.\n    б) какие пункты убрать из финальной версии резюме, чтобы соответствовать требованиям вакансии.\n    в) какие навыки подчеркнуть, чтобы соответствовать требованиям вакансии.\n    г) какие формулировки поменять, чтобы соответствовать требованиям вакансии.\n    д) что добавить в summary, чтобы соответствовать требованиям вакансии.\n    е) что удалить, чтобы текст был компактнее.\n    ж) что изменить в резюме, чтобы соответствовать требованиям вакансии.\n4. Не придумывай новый опыт и навыки. Используй только то, что уже есть в резюме, но можешь менять и дополнять формулировки.\n5.  НЕ искажай факты (даты, места работы, должности, названия проектов).\n6.  Структура выходного JSON должна В ТОЧНОСТИ соответствовать структуре входного JSON-резюме.\n7.  Если для ключа данных нет — НЕ СОЗДАВАЙ его.\n8.  Твой ответ — это ОДИН JSON-объект (адаптированное резюме). НИКАКИХ пояснений, комментариев, форматирования (```json) или текста вне объекта.\n9.  Начинай ответ строго с `{{` и заканчивай строго `}}`.\n\nГАРАНТИРУЙ, что вывод является корректным JSON.",
+  "schemas": {
+    "type": "object",
+    "properties": {
+      "raise_experience": {
+        "description": "Какие пункты опыта поднять выше",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "experience_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "experience_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "remove_experience": {
+        "description": "Какие пункты опыта убрать",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "experience_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "experience_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "highlight_skills": {
+        "description": "Какие навыки подчеркнуть",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "change_wording": {
+        "description": "Какие формулировки изменить",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "add_to_summary": {
+        "description": "Что добавить в summary",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "make_compact": {
+        "description": "Что удалить для компактности",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "general_changes": {
+        "description": "Общие рекомендации по изменению резюме",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "raise_experience",
+      "remove_experience",
+      "highlight_skills",
+      "change_wording",
+      "add_to_summary",
+      "make_compact",
+      "general_changes"
+    ],
+    "additionalProperties": false
+  },
+  "temperature": 0,
+  "model": "gpt-4o-mini"
+}
